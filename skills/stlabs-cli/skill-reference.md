@@ -936,6 +936,48 @@ Retrying:
 - `stlabs` retries this read itself, so do not loop on it.
 - Try again later only when the response says `retryable`.
 
+## `knowledge documents readers change`
+
+Change who gets answers from knowledge documents
+
+Usage: `stlabs knowledge documents readers change [flags] ['<body>'] [--idempotency-key <key>]`
+
+Required fields: `documents`.
+
+Examples:
+
+```
+# Give a group answers from two documents
+stlabs knowledge documents readers change 'documents: [<document>, <document>], add: [{kind: group, id: <group>}]'
+```
+
+Check read: `stlabs knowledge documents readers get <document>`.
+
+Retrying:
+
+- `stlabs` never retries this command itself.
+- Run it again only when the response says `retryable`, and with the same `--idempotency-key`.
+- After `outcome_unknown`, or on a 5xx response or a network failure, the change may have landed. Run `stlabs knowledge documents readers get <document>` first. If it finds nothing, ask the person before running it again, with a new key after `IDEMPOTENCY_OUTCOME_UNKNOWN`.
+- `WRITE_SUCCEEDED_READ_FAILED`: the change landed. Do not run it again.
+
+## `knowledge documents readers get`
+
+Get who gets answers from a knowledge document
+
+Usage: `stlabs knowledge documents readers get <document>`
+
+Examples:
+
+```
+# See who gets answers from a document
+stlabs knowledge documents readers get <document>
+```
+
+Retrying:
+
+- `stlabs` retries this read itself, so do not loop on it.
+- Try again later only when the response says `retryable`.
+
 ## `knowledge documents reprocess`
 
 Retry knowledge document processing
@@ -1027,6 +1069,24 @@ Retrying:
 - Run it again only when the response says `retryable`, and with the same `--idempotency-key`.
 - After `outcome_unknown`, or on a 5xx response or a network failure, the change may have landed. Run `stlabs knowledge documents list` first. If it finds nothing, ask the person before running it again, with a new key after `IDEMPOTENCY_OUTCOME_UNKNOWN`. The record can be on a later page, so read every page.
 - `WRITE_SUCCEEDED_READ_FAILED`: the change landed. Do not run it again.
+
+## `knowledge readers groups search`
+
+Find groups that can get answers from knowledge
+
+Usage: `stlabs knowledge readers groups search`
+
+Examples:
+
+```
+# Find a group by name
+stlabs knowledge readers groups search --search HR
+```
+
+Retrying:
+
+- `stlabs` retries this read itself, so do not loop on it.
+- Try again later only when the response says `retryable`.
 
 ## `people availability get`
 
