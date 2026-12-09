@@ -260,6 +260,31 @@ Retrying:
 - Run it again only when the response says `retryable`, and with the same `--idempotency-key`.
 - After `outcome_unknown`, or on a 5xx response or a network failure, the change may have landed. Run `stlabs access groups get <group>` first. If it finds nothing, ask the person before running it again, with a new key after `IDEMPOTENCY_OUTCOME_UNKNOWN`.
 
+## `access invitations create`
+
+Invite someone
+
+Usage: `stlabs access invitations create [flags] ['<body>'] [--idempotency-key <key>]`
+
+Required fields: `email`.
+
+Examples:
+
+```
+# Invite someone
+stlabs access invitations create --email maria@example.com
+# Invite someone into a group
+stlabs access invitations create --email maria@example.com --group-ids <group>
+```
+
+Check read: `stlabs access people list`.
+
+Retrying:
+
+- `stlabs` never retries this command itself.
+- Run it again only when the response says `retryable`, and with the same `--idempotency-key`.
+- After `outcome_unknown`, or on a 5xx response or a network failure, the change may have landed. Run `stlabs access people list` first. If it finds nothing, ask the person before running it again, with a new key after `IDEMPOTENCY_OUTCOME_UNKNOWN`.
+
 ## `access people list`
 
 List people and their roles
@@ -1070,6 +1095,30 @@ Retrying:
 - After `outcome_unknown`, or on a 5xx response or a network failure, the change may have landed. Run `stlabs knowledge documents list` first. If it finds nothing, ask the person before running it again, with a new key after `IDEMPOTENCY_OUTCOME_UNKNOWN`. The record can be on a later page, so read every page.
 - `WRITE_SUCCEEDED_READ_FAILED`: the change landed. Do not run it again.
 
+## `knowledge documents write`
+
+Save written text as knowledge
+
+Usage: `stlabs knowledge documents write [flags] ['<body>'] [--idempotency-key <key>]`
+
+Required fields: `content`, `doc_type`, `title`, `who_gets_answers`.
+
+Examples:
+
+```
+# Save a short article as general knowledge for everyone
+stlabs knowledge documents write --title 'Fix public Wi-Fi sign-in' --doc-type general --content 'Open neverssl.com, sign in, then reconnect the VPN.' 'who_gets_answers: [{kind: anyone}]'
+```
+
+Check read: `stlabs knowledge documents list`.
+
+Retrying:
+
+- `stlabs` never retries this command itself.
+- Run it again only when the response says `retryable`, and with the same `--idempotency-key`.
+- After `outcome_unknown`, or on a 5xx response or a network failure, the change may have landed. Run `stlabs knowledge documents list` first. If it finds nothing, ask the person before running it again, with a new key after `IDEMPOTENCY_OUTCOME_UNKNOWN`. The record can be on a later page, so read every page.
+- `WRITE_SUCCEEDED_READ_FAILED`: the change landed. Do not run it again.
+
 ## `knowledge readers groups search`
 
 Find groups that can get answers from knowledge
@@ -1502,13 +1551,13 @@ stlabs tickets bulk update --tickets '<ticket>,<ticket>' --assignee me
 stlabs tickets bulk update --tickets '<ticket>,<ticket>' --queue '<queue>'
 ```
 
-Check read: `stlabs tickets list`.
+Check read: `stlabs tickets list --lens all`.
 
 Retrying:
 
 - `stlabs` never retries this command itself.
 - Run it again only when the response says `retryable`, and with the same `--idempotency-key`.
-- After `outcome_unknown`, or on a 5xx response or a network failure, the change may have landed. Run `stlabs tickets list` first. If it finds nothing, ask the person before running it again, with a new key after `IDEMPOTENCY_OUTCOME_UNKNOWN`. The record can be on a later page, so read every page.
+- After `outcome_unknown`, or on a 5xx response or a network failure, the change may have landed. Run `stlabs tickets list --lens all` first. If it finds nothing, ask the person before running it again, with a new key after `IDEMPOTENCY_OUTCOME_UNKNOWN`. The record can be on a later page, so read every page.
 
 ## `tickets comments create`
 
@@ -1641,13 +1690,13 @@ stlabs tickets create --title '<title>' --requester me --description '<details>'
 stlabs tickets create 'requester_email: <your email>, title: <short title>'
 ```
 
-Check read: `stlabs tickets list`.
+Check read: `stlabs tickets list --lens all`.
 
 Retrying:
 
 - `stlabs` never retries this command itself.
 - Run it again only when the response says `retryable`, and with the same `--idempotency-key`.
-- After `outcome_unknown`, or on a 5xx response or a network failure, the change may have landed. Run `stlabs tickets list` first. If it finds nothing, ask the person before running it again, with a new key after `IDEMPOTENCY_OUTCOME_UNKNOWN`. The record can be on a later page, so read every page.
+- After `outcome_unknown`, or on a 5xx response or a network failure, the change may have landed. Run `stlabs tickets list --lens all` first. If it finds nothing, ask the person before running it again, with a new key after `IDEMPOTENCY_OUTCOME_UNKNOWN`. The record can be on a later page, so read every page.
 - `WRITE_SUCCEEDED_READ_FAILED`: the change landed. Do not run it again.
 
 ## `tickets filters delete`

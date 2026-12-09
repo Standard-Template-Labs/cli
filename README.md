@@ -2,7 +2,7 @@
 
 <p align="center">STLabs in your terminal.</p>
 
-<p align="center"><a href="https://github.com/Standard-Template-Labs/cli/releases/tag/v0.4.0"><img alt="Release v0.4.0" src="https://img.shields.io/badge/release-v0.4.0-DC5A1C?style=flat&labelColor=5A5C63"></a> <a href="https://github.com/Standard-Template-Labs/cli/releases"><img alt="macOS and Linux" src="https://img.shields.io/badge/platforms-macOS%20%7C%20Linux-2F6FED?style=flat&labelColor=5A5C63"></a> <a href="https://stlabs.com/terms"><img alt="License" src="https://img.shields.io/badge/license-STLabs%20terms-C24E17?style=flat&labelColor=5A5C63"></a></p>
+<p align="center"><a href="https://github.com/Standard-Template-Labs/cli/releases/tag/v0.5.0"><img alt="Release v0.5.0" src="https://img.shields.io/badge/release-v0.5.0-DC5A1C?style=flat&labelColor=5A5C63"></a> <a href="https://github.com/Standard-Template-Labs/cli/releases"><img alt="macOS and Linux" src="https://img.shields.io/badge/platforms-macOS%20%7C%20Linux-2F6FED?style=flat&labelColor=5A5C63"></a> <a href="https://stlabs.com/terms"><img alt="License" src="https://img.shields.io/badge/license-STLabs%20terms-C24E17?style=flat&labelColor=5A5C63"></a></p>
 
 <p align="center"><img alt="stlabs listing tickets in a terminal" src="assets/cover.svg" width="720"></p>
 
@@ -17,7 +17,19 @@ stlabs is the command line for Standard Template Labs (STLabs).
 
 ## Installation
 
-stlabs is available for macOS (Apple silicon) and Linux (x86_64).
+stlabs is available for macOS (Apple silicon) and Linux (x86_64). There is no build for Intel Macs or for Linux on Arm.
+
+### With Homebrew
+
+```sh
+brew install standard-template-labs/tap/stlabs
+```
+
+Homebrew installs the newest release and puts `stlabs` on your PATH. If you do not have Homebrew, see https://brew.sh, or use the install script below.
+
+Check the install with `stlabs --version`.
+
+### Without Homebrew
 
 ```sh
 curl -fsSL https://github.com/Standard-Template-Labs/cli/releases/latest/download/install.sh | sh
@@ -30,25 +42,35 @@ Check the install with `stlabs --version`.
 <details>
 <summary>Manual install</summary>
 
-### macOS
+#### macOS
 
 ```sh
-curl -fsSL -o stlabs.tar.gz https://github.com/Standard-Template-Labs/cli/releases/download/v0.4.0/stlabs-0.4.0-darwin-arm64.tar.gz
-mkdir -p ~/.local/share/stlabs/versions/0.4.0 && tar -xzf stlabs.tar.gz --strip-components=1 -C ~/.local/share/stlabs/versions/0.4.0
-mkdir -p ~/.local/bin && ln -sfn ~/.local/share/stlabs/versions/0.4.0/stlabs ~/.local/bin/stlabs
+curl -fsSL -o stlabs.tar.gz https://github.com/Standard-Template-Labs/cli/releases/download/v0.5.0/stlabs-0.5.0-darwin-arm64.tar.gz
+mkdir -p ~/.local/share/stlabs/versions/0.5.0 && tar -xzf stlabs.tar.gz --strip-components=1 -C ~/.local/share/stlabs/versions/0.5.0
+mkdir -p ~/.local/bin && ln -sfn ~/.local/share/stlabs/versions/0.5.0/stlabs ~/.local/bin/stlabs
 ```
 
-### Linux
+#### Linux
 
 ```sh
-curl -fsSL -o stlabs.tar.gz https://github.com/Standard-Template-Labs/cli/releases/download/v0.4.0/stlabs-0.4.0-linux-x86_64.tar.gz
-mkdir -p ~/.local/share/stlabs/versions/0.4.0 && tar -xzf stlabs.tar.gz --strip-components=1 -C ~/.local/share/stlabs/versions/0.4.0
-mkdir -p ~/.local/bin && ln -sfn ~/.local/share/stlabs/versions/0.4.0/stlabs ~/.local/bin/stlabs
+curl -fsSL -o stlabs.tar.gz https://github.com/Standard-Template-Labs/cli/releases/download/v0.5.0/stlabs-0.5.0-linux-x86_64.tar.gz
+mkdir -p ~/.local/share/stlabs/versions/0.5.0 && tar -xzf stlabs.tar.gz --strip-components=1 -C ~/.local/share/stlabs/versions/0.5.0
+mkdir -p ~/.local/bin && ln -sfn ~/.local/share/stlabs/versions/0.5.0/stlabs ~/.local/bin/stlabs
 ```
 
 </details>
 
 ### Update and uninstall
+
+**With Homebrew**
+
+Update: run `brew update && brew upgrade stlabs`. If you installed the agent skill, run `stlabs setup` again to update it.
+
+Uninstall: run `stlabs logout`, then `brew uninstall stlabs`, then remove `~/.config/stlabs`. To also remove the Homebrew tap, the source Homebrew installed it from, run `brew untap standard-template-labs/tap`. If you installed the agent skill, also remove its `stlabs-cli` folder wherever it is installed, such as in `~/.claude/skills` or `~/.agents/skills`.
+
+**Without Homebrew**
+
+If you installed with Homebrew, update and uninstall with Homebrew instead.
 
 Update: run the install line again. It installs the newest release and keeps the one before it. If you installed the agent skill, run `stlabs setup` again to update it.
 
@@ -59,7 +81,7 @@ Uninstall: run `stlabs logout`, then remove `~/.local/share/stlabs`, `~/.local/b
 **List and read.** On a terminal a list is a table; everything else is JSON.
 
 ```sh
-stlabs tickets list --limit 3                            # the newest tickets, as a table on a terminal
+stlabs tickets list --lens all --limit 3                 # the newest tickets, as a table on a terminal
 stlabs tickets get TKT-DUSK-MERIDIAN-1615                # one ticket, as a person reads it
 stlabs tickets get TKT-DUSK-MERIDIAN-1615 --output json  # the same ticket, as JSON
 ```
@@ -147,7 +169,7 @@ stlabs tickets get TKT-DUSK-MERIDIAN-1615 | jq -r .state  # piped output is JSON
 
 ## Agent skill
 
-stlabs includes a skill that lets Claude Code and other coding agents work with your tickets through the command line. Run `stlabs setup` once. At a terminal it offers to sign you in, uses the organization you're signed into on the web, and asks for it when it can't tell, for example after `--device` sign-in, then installs the skill for the agents on this machine. `stlabs org set <slug>` changes the organization. With `-y` or no terminal it asks nothing, installs the skill and lists what is left. `stlabs setup --status` shows where you stand and whether the skill is current. An agent can run `stlabs agent schema` to read the commands of the stlabs installed here. To use the skill with another agent, copy the two files in [skills/stlabs-cli](skills/stlabs-cli) into that agent's skills folder.
+stlabs includes a skill that lets Claude Code and other coding agents work with your tickets through the command line. Run `stlabs setup` once. At a terminal it signs you in, uses your organization, and asks which one or for its name when it can't tell, then installs the skill for the agents on this machine. `stlabs org set <slug>` changes the organization. With `--yes` or no terminal it asks nothing, installs the skill and lists what is left. `stlabs setup --status` shows where you stand and whether the skill is current. An agent can run `stlabs agent schema` to read the commands of the stlabs installed here. To use the skill with another agent, copy the two files in [skills/stlabs-cli](skills/stlabs-cli) into that agent's skills folder.
 
 ## Documentation
 

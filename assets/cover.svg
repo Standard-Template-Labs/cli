@@ -2,7 +2,7 @@
   <rect x="1" y="1" width="1052" height="274" rx="12" fill="#232328" stroke="#313135"/>
   <circle cx="37" cy="33" r="7" fill="#3C3C41"/><circle cx="61" cy="33" r="7" fill="#3C3C41"/><circle cx="85" cy="33" r="7" fill="#3C3C41"/>
   <g font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" xml:space="preserve" style="white-space: pre">
-        <text x="41" y="107" fill="#E97A45">$ </text><text x="63" y="107" fill="#D4D4D8">stlabs tickets list --limit 3</text>
+        <text x="41" y="107" fill="#E97A45">$ </text><text x="63" y="107" fill="#D4D4D8">stlabs tickets list --lens all --limit 3</text>
     <text x="41" y="137" fill="#A3A3AA">ID                       STATE  PRI     ASSIGNEE  UPDATED  TITLE</text>
     <text x="41" y="167" fill="#A3A3AA">TKT-DUSK-MERIDIAN-1615   Open   NORMAL  -         1mo      New starter needs a laptop</text>
     <text x="41" y="197" fill="#A3A3AA">TKT-SABLE-ECHO-5512      Open   NORMAL  -         1mo      VPN drops every hour</text>
