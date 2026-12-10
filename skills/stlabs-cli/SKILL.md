@@ -27,13 +27,13 @@ CLI, and what it prints tells you what happened.
 - Offer no write the person did not ask for, except resolving a ticket the person says is fixed
   and the two in "Closed tickets and what cannot be done". Keep the person's own short forms and jargon. Do not explain how the help desk works, and
   name no team or person who will handle the ticket; say that routing decides.
-- Never show the person command output, error codes or file paths unless they ask. Tell them
+- Never show the person command output, error codes or file paths unless they ask, except the
+  address and code `stlabs login --device` prints. Tell them
   the outcome in plain words, including any notice a command printed.
 
 ## Sign in without a keychain
 
-An agent cannot sign in itself, and it never picks the organization. On a Linux server or in a
-container with no keychain, ask the person to set up a Secret Service and sign in with a code.
+An agent never picks the organization. On a Linux server or in a container with no keychain, ask the person to set up a Secret Service and sign in with a code.
 That sign-in lasts and renews itself. On Debian or Ubuntu they run these steps in a shell on that
 machine; the passphrase is typed at a prompt, so it is not saved in their shell history:
 
@@ -70,8 +70,11 @@ page before counting; a single page is not a total.
 1. **Check state.** Run `stlabs status` and read the whole output, not only the exit code.
    - Exit 2: the host is refused. Stop and relay what it printed.
    - Exit 1: the sign-in is missing, rejected or unreadable. Follow the advice the output prints. If
-     it says to run `stlabs login`, tell the person to run it themselves, then start again. On a
-     server without a keychain, follow "Sign in without a keychain" instead.
+     it says to run `stlabs login`, or the person asked you to sign in, run `stlabs login --device`
+     as a background or long-running command. Read the address and code it prints, show both to
+     the person, and wait for the command to finish. Then run `stlabs status` again. Never type or
+     approve the code yourself, and start a sign-in only when the person asked for it or their
+     request needs it. On a server without a keychain, follow "Sign in without a keychain" instead.
    - Exit 0 is not enough. If the `organization:` line says none is set, ask the person which
      organization to use and have them set it. Do not guess one. Every ticket command fails without
      it.
@@ -124,9 +127,9 @@ page before counting; a single page is not a total.
      fix, and send the write once.
    - Read the line starting `stlabs:` on stderr, if there is one, and do what it says. It may say
      the change was saved and to fetch it, to check before running again, or give a retry command
-     to run exactly as printed. It wins over a hint in the error body. Never run `stlabs login`
-     yourself, even if the line says to sign in again, and never set an organization yourself;
-     tell the person. If the line says the change was saved, never send it again.
+     to run exactly as printed. It wins over a hint in the error body. If it says to sign in
+     again, follow step 1. Never set an organization yourself; tell the person. If the line says
+     the change was saved, never send it again.
    - To check a create, search for the exact title you sent, with no requester filter, and read every
      page. Only a ticket that was not there before your write counts, not an older one with the
      same title. To check a comment, list the ticket's comments. If the change is there, use it and stop.
