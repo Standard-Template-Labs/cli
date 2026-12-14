@@ -1199,6 +1199,28 @@ Retrying:
 - Run it again only when the response says `retryable`, and with the same `--idempotency-key`.
 - After `outcome_unknown`, or on a 5xx response or a network failure, the change may have landed. Run `stlabs people availability get <person>` first. If it finds nothing, ask the person before running it again, with a new key after `IDEMPOTENCY_OUTCOME_UNKNOWN`.
 
+## `queues archive`
+
+Archive a queue
+
+Usage: `stlabs queues archive <queue> [--idempotency-key <key>]`
+
+Examples:
+
+```
+# Archive a queue that is no longer used
+stlabs queues archive <queue>
+```
+
+Check read: `stlabs queues get <queue>`.
+
+Retrying:
+
+- `stlabs` never retries this command itself.
+- Run it again only when the response says `retryable`, and with the same `--idempotency-key`.
+- After `outcome_unknown`, or on a 5xx response or a network failure, the change may have landed. Run `stlabs queues get <queue>` first. If it finds nothing, ask the person before running it again, with a new key after `IDEMPOTENCY_OUTCOME_UNKNOWN`.
+- `WRITE_SUCCEEDED_READ_FAILED`: the change landed. Do not run it again.
+
 ## `queues create`
 
 Create a queue
@@ -1308,6 +1330,28 @@ Retrying:
 - `stlabs` never retries this command itself.
 - Run it again only when the response says `retryable`, and with the same `--idempotency-key`.
 - After `outcome_unknown`, or on a 5xx response or a network failure, the change may have landed. Run `stlabs queues operators list <queue>` first. If it finds nothing, ask the person before running it again, with a new key after `IDEMPOTENCY_OUTCOME_UNKNOWN`. The record can be on a later page, so read every page.
+
+## `queues restore`
+
+Restore an archived queue
+
+Usage: `stlabs queues restore <queue> [--idempotency-key <key>]`
+
+Examples:
+
+```
+# Bring back an archived queue
+stlabs queues restore <queue>
+```
+
+Check read: `stlabs queues get <queue>`.
+
+Retrying:
+
+- `stlabs` never retries this command itself.
+- Run it again only when the response says `retryable`, and with the same `--idempotency-key`.
+- After `outcome_unknown`, or on a 5xx response or a network failure, the change may have landed. Run `stlabs queues get <queue>` first. If it finds nothing, ask the person before running it again, with a new key after `IDEMPOTENCY_OUTCOME_UNKNOWN`.
+- `WRITE_SUCCEEDED_READ_FAILED`: the change landed. Do not run it again.
 
 ## `queues search`
 
@@ -1458,6 +1502,26 @@ Retrying:
 - `stlabs` retries this read itself, so do not loop on it.
 - Try again later only when the response says `retryable`.
 
+## `queues timeoff out list`
+
+See who is out
+
+Usage: `stlabs queues timeoff out list`
+
+Examples:
+
+```
+# See who is out on Friday
+stlabs queues timeoff out list --start 2026-12-04 --end 2026-12-05 --time-zone America/New_York
+# See who is out on one queue
+stlabs queues timeoff out list --start 2026-12-04 --end 2026-12-05 --time-zone America/New_York --queue <queue>
+```
+
+Retrying:
+
+- `stlabs` retries this read itself, so do not loop on it.
+- Try again later only when the response says `retryable`.
+
 ## `queues timeoff remove`
 
 Remove or end your time off
@@ -1478,6 +1542,29 @@ Retrying:
 - `stlabs` never retries this command itself.
 - Run it again only when the response says `retryable`, and with the same `--idempotency-key`.
 - After `outcome_unknown`, or on a 5xx response or a network failure, the change may have landed. Run `stlabs queues timeoff get <time_off>` first. If it finds nothing, ask the person before running it again, with a new key after `IDEMPOTENCY_OUTCOME_UNKNOWN`.
+
+## `queues timeoff teammate add`
+
+Add a teammate's time off
+
+Usage: `stlabs queues timeoff teammate add [flags] ['<body>'] [--idempotency-key <key>]`
+
+Required fields: `end`, `person`, `start`.
+
+Examples:
+
+```
+# Mark a teammate out for Friday
+stlabs queues timeoff teammate add --person <person> --start 2026-12-04T00:00:00-05:00 --end 2026-12-05T00:00:00-05:00
+```
+
+Check read: `stlabs queues timeoff out list --person <person> --start <start> --end <end>`.
+
+Retrying:
+
+- `stlabs` never retries this command itself.
+- Run it again only when the response says `retryable`, and with the same `--idempotency-key`.
+- After `outcome_unknown`, or on a 5xx response or a network failure, the change may have landed. Run `stlabs queues timeoff out list --person <person> --start <start> --end <end>` first. If it finds nothing, ask the person before running it again, with a new key after `IDEMPOTENCY_OUTCOME_UNKNOWN`.
 
 ## `queues timeoff update`
 
@@ -1986,6 +2073,27 @@ Retrying:
 - Run it again only when the response says `retryable`, and with the same `--idempotency-key`.
 - After `outcome_unknown`, or on a 5xx response or a network failure, the change may have landed. Run `stlabs tickets relationships list <ticket>` first. If it finds nothing, ask the person before running it again, with a new key after `IDEMPOTENCY_OUTCOME_UNKNOWN`.
 
+## `tickets relationships delete`
+
+Unlink two tickets
+
+Usage: `stlabs tickets relationships delete <ticket> <type> <target> [--idempotency-key <key>]`
+
+Examples:
+
+```
+# Unlink two tickets
+stlabs tickets relationships delete <ticket> <type> <target>
+```
+
+Check read: `stlabs tickets relationships list <ticket>`.
+
+Retrying:
+
+- `stlabs` never retries this command itself.
+- Run it again only when the response says `retryable`, and with the same `--idempotency-key`.
+- After `outcome_unknown`, or on a 5xx response or a network failure, the change may have landed. Run `stlabs tickets relationships list <ticket>` first. If it finds nothing, ask the person before running it again, with a new key after `IDEMPOTENCY_OUTCOME_UNKNOWN`.
+
 ## `tickets relationships list`
 
 Read a ticket's linked tickets
@@ -2041,6 +2149,30 @@ Retrying:
 
 - `stlabs` retries this read itself, so do not loop on it.
 - Try again later only when the response says `retryable`.
+
+## `tickets sla reset`
+
+Restart a ticket's service level clock
+
+Usage: `stlabs tickets sla reset <ticket> [flags] ['<body>'] [--idempotency-key <key>]`
+
+Required fields: none.
+
+Examples:
+
+```
+# Restart a ticket's service level clock and say why
+stlabs tickets sla reset <ticket> --reason '<why>'
+```
+
+Check read: `stlabs tickets get <ticket>`.
+
+Retrying:
+
+- `stlabs` never retries this command itself.
+- Run it again only when the response says `retryable`, and with the same `--idempotency-key`.
+- After `outcome_unknown`, or on a 5xx response or a network failure, the change may have landed. Run `stlabs tickets get <ticket>` first. If it finds nothing, ask the person before running it again, with a new key after `IDEMPOTENCY_OUTCOME_UNKNOWN`.
+- `WRITE_SUCCEEDED_READ_FAILED`: the change landed. Do not run it again.
 
 ## `tickets states list`
 
