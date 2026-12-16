@@ -4,43 +4,52 @@
 
 <p align="center"><a href="https://github.com/Standard-Template-Labs/cli/releases/tag/v0.7.0"><img alt="Release v0.7.0" src="https://img.shields.io/badge/release-v0.7.0-DC5A1C?style=flat&labelColor=5A5C63"></a> <a href="https://github.com/Standard-Template-Labs/cli/releases"><img alt="macOS and Linux" src="https://img.shields.io/badge/platforms-macOS%20%7C%20Linux-2F6FED?style=flat&labelColor=5A5C63"></a> <a href="https://stlabs.com/terms"><img alt="License" src="https://img.shields.io/badge/license-STLabs%20terms-C24E17?style=flat&labelColor=5A5C63"></a></p>
 
-<p align="center"><img alt="stlabs listing tickets in a terminal" src="assets/cover.svg" width="720"></p>
+<p align="center"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/cover-still.svg"><img alt="stlabs in a terminal: approvals waiting on you, urgent tickets on hold, workflow runs, and a new ticket filed" src="assets/cover.gif" width="830"></picture></p>
 
-## About
+## What you can do
 
-stlabs is the command line for Standard Template Labs (STLabs).
+Work with STLabs from your terminal: file a ticket, see what is waiting on you, check on a workflow, find a document. If you do something often, put it in a script.
 
-- Read, search, create and update tickets without leaving the shell.
-- Script it: JSON out, exit codes, safe retries with an idempotency key.
-- One folder per platform, no runtime to install.
-- Built from the same API description as the service, so it never drifts.
+| What you want to do | Command |
+|---|---|
+| File, find and comment on tickets | `stlabs tickets list` |
+| Answer approvals and tasks | `stlabs approvals list` |
+| Follow your workflow runs | `stlabs workflows runs list` |
+| See the queues and who works them | `stlabs queues search --name support` |
+| Check when a person is available | `stlabs people availability get <person>` |
+| Manage groups, roles and permissions | `stlabs access groups search` |
+| Find dashboards, arrange their charts | `stlabs analytics dashboards list` |
+| Manage knowledge documents | `stlabs knowledge documents list` |
 
-## Installation
+## Get started
 
 stlabs is available for macOS (Apple silicon) and Linux (x86_64). There is no build for Intel Macs or for Linux on Arm.
 
-### With Homebrew
-
 ```sh
 brew install standard-template-labs/tap/stlabs
+stlabs setup                                    # sign in, choose the organization, install the agent skill
+stlabs tickets list                             # the tickets that need you
+stlabs --help                                   # every area and how to find its commands
 ```
 
-Homebrew installs the newest release and puts `stlabs` on your PATH. If you do not have Homebrew, see https://brew.sh, or use the install script below.
-
-Check the install with `stlabs --version`.
-
-### Without Homebrew
+Without Homebrew:
 
 ```sh
 curl -fsSL https://github.com/Standard-Template-Labs/cli/releases/latest/download/install.sh | sh
 ```
 
+<details>
+<summary>More about installing, updating and uninstalling</summary>
+
+Homebrew installs the newest release and puts `stlabs` on your PATH. If you do not have Homebrew, see https://brew.sh, or use the install script below.
+
 The script fetches this platform's build, checks it against the release's checksums, and by default unpacks it under `~/.local/share/stlabs` and links `~/.local/bin/stlabs`. It edits no shell files; if `~/.local/bin` is not on your PATH, it prints the line to add. To install a release candidate, name its version: end the command with `sh -s -- --version <version>`.
+
+`stlabs setup` signs you in, chooses your organization and installs the agent skill. To only sign in, run `stlabs login`, then `stlabs org set <slug>`.
 
 Check the install with `stlabs --version`.
 
-<details>
-<summary>Manual install</summary>
+**Manual install**
 
 #### macOS
 
@@ -58,10 +67,6 @@ mkdir -p ~/.local/share/stlabs/versions/0.7.0 && tar -xzf stlabs.tar.gz --strip-
 mkdir -p ~/.local/bin && ln -sfn ~/.local/share/stlabs/versions/0.7.0/stlabs ~/.local/bin/stlabs
 ```
 
-</details>
-
-### Update and uninstall
-
 **With Homebrew**
 
 Update: run `brew update && brew upgrade stlabs`. If you installed the agent skill, run `stlabs setup` again to update it.
@@ -76,104 +81,123 @@ Update: run the install line again. It installs the newest release and keeps the
 
 Uninstall: run `stlabs logout`, then remove `~/.local/share/stlabs`, `~/.local/bin/stlabs` (the default locations) and `~/.config/stlabs`. If you installed the agent skill, also remove its `stlabs-cli` folder wherever it is installed, such as in `~/.claude/skills` or `~/.agents/skills`.
 
+</details>
+
 ## Usage
 
-**List and read.** On a terminal a list is a table; everything else is JSON.
+**File and find tickets.** Tell stlabs what is wrong and who is asking, or look for a ticket by a word.
 
 ```sh
-stlabs tickets list --lens all --limit 3                 # the newest tickets, as a table on a terminal
-stlabs tickets get TKT-DUSK-MERIDIAN-1615                # one ticket, as a person reads it
-stlabs tickets get TKT-DUSK-MERIDIAN-1615 --output json  # the same ticket, as JSON
-```
-
-```
-ID                       STATE  PRI     ASSIGNEE  UPDATED  TITLE
-TKT-DUSK-MERIDIAN-1615   Open   NORMAL  -         1mo      New starter needs a laptop
-TKT-SABLE-ECHO-5512      Open   NORMAL  -         1mo      VPN drops every hour
-TKT-KESTREL-BEACON-6866  Open   NORMAL  -         1mo      Printer on floor 3 is offline
-```
-
-```
-New starter needs a laptop
-● TKT-DUSK-MERIDIAN-1615  Open · NORMAL · - · 1mo
-  Reported from the terminal.
-  Requester     Dana Okafor
-  You can       move it to In progress, On hold, Resolved, Closed, Canceled; change title,
-                description, priority, assignee, queue, followers
+# file a ticket
+stlabs tickets create --title 'Printer on floor 3 is offline' --requester-email dana@northwind.example
+# find one by a word
+stlabs tickets list --search vpn --state open
 ```
 
 <details>
-<summary>Example output of <code>tickets get --output json</code></summary>
+<summary>Example output</summary>
 
-```json
-{
-  "assignee": null,
-  "available_actions": {
-    "editable_fields": [
-      "title",
-      "description",
-      "priority",
-      "assignee",
-      "queue",
-      "followers"
-    ],
-    "transitions": [
-      "in_progress",
-      "on_hold",
-      "resolved",
-      "closed",
-      "canceled"
-    ]
-  },
-  "created_at": "2026-09-14T09:00:38Z",
-  "description": "Reported from the terminal.",
-  "followers": [],
-  "hold": null,
-  "id": "TKT-DUSK-MERIDIAN-1615",
-  "priority": "normal",
-  "queue": "2c076030-eb94-51a1-8325-40b0c777ad23",
-  "requester": {
-    "display_name": "Dana Okafor",
-    "id": "6a1f0c1e-3b1d-5c8e-9f0a-000000000001"
-  },
-  "routing": "settled",
-  "service_level": {
-    "breach_count": 0,
-    "resolution_due_at": null,
-    "resolution_paused": false,
-    "response_due_at": null
-  },
-  "state": "open",
-  "synced_from": null,
-  "title": "New starter needs a laptop",
-  "updated_at": "2026-09-14T09:00:38Z",
-  "web_url": null
-}
+```
+$ stlabs tickets create --title 'Printer on floor 3 is offline' --requester-email dana@northwind.example
+✓ Created ticket TKT-FERN-CANOPY-7301
+Next: stlabs tickets get TKT-FERN-CANOPY-7301
+$ stlabs tickets list --search vpn --state open
+ID                     STATE  PRI     ASSIGNEE     UPDATED  TITLE
+TKT-HOLLOW-RIDGE-7538  Open   NORMAL  Dana Okafor  1mo      VPN drops every twenty minutes
 ```
 
 </details>
 
-**Create and update.** Fields go in one argument of `name: value` pairs.
+**Answer what is waiting on you.** See your approvals, then answer one.
 
 ```sh
-stlabs tickets create --title 'Printer on floor 3 is offline' --requester-email dana@northwind.example  # file a ticket
-stlabs tickets update TKT-DUSK-MERIDIAN-1615 --priority urgent                                          # change its fields
-stlabs tickets comments create TKT-DUSK-MERIDIAN-1615 --body 'Replaced the toner.'                      # add a comment
+# see what is waiting
+stlabs approvals list
+# approve one
+stlabs approvals approve 7a1d0b1e-0000-4000-8000-000000000001 --comment 'Within budget.'
 ```
 
-**Script it.** Piped or redirected output is JSON, one record per command, so pipe it into jq or capture it. A command that fails exits with a code that says why.
+<details>
+<summary>Example output</summary>
+
+```
+$ stlabs approvals list
+ID                                    KIND      STATUS   FROM         EXPIRES  TITLE
+7a1d0b1e-0000-4000-8000-000000000001  Approval  Waiting  Priya Raman  -        Approve this spend
+7a1d0b1e-0000-4000-8000-000000000003  Approval  Waiting  Priya Raman  -        Approve the change
+$ stlabs approvals approve 7a1d0b1e-0000-4000-8000-000000000001 --comment 'Within budget.'
+✓ Approved 7a1d0b1e-0000-4000-8000-000000000001
+Next: stlabs approvals get 7a1d0b1e-0000-4000-8000-000000000001
+```
+
+</details>
+
+**Check on a workflow.** Find a workflow shared with you, or see how your runs are going.
 
 ```sh
-stlabs tickets get TKT-DUSK-MERIDIAN-1615 | jq -r .state  # piped output is JSON
+# find a workflow shared with you
+stlabs workflows runnable search --q laptop
+# see how your runs are going
+stlabs workflows runs list
 ```
+
+<details>
+<summary>Example output</summary>
+
+```
+$ stlabs workflows runnable search --q laptop
+ID                                    NAME                   DESCRIPTION
+00000000-0000-5000-8000-000000000003  Request laptop access  Asks a manager to approve a laptop req…
+$ stlabs workflows runs list
+ID                                    WORKFLOW               PHASE     OUTCOME    STARTED
+00000000-0000-5000-8000-0000000000a1  Reset a password       terminal  succeeded  6d
+00000000-0000-5000-8000-0000000000a2  Request laptop access  waiting   -          6d
+```
+
+</details>
+
+**Find a group.** Look up a group by name. Needs an administrator's access.
+
+```sh
+# search groups by name
+stlabs access groups search --search support
+```
+
+<details>
+<summary>Example output</summary>
+
+```
+$ stlabs access groups search --search support
+ID                                    NAME     KIND
+00000000-0000-5000-8000-000000000104  Support  Custom
+```
+
+</details>
+
+**Script it.** Piped output is JSON, so it goes straight into jq.
+
+```sh
+# one line per urgent open ticket
+stlabs tickets list --state open --priority urgent --all | jq -r '.items[] | "\(.id)  \(.title)"'
+```
+
+<details>
+<summary>Example output</summary>
+
+```
+$ stlabs tickets list --state open --priority urgent --all | jq -r '.items[] | "\(.id)  \(.title)"'
+TKT-GRANITE-RIDGE-5664  Access to the billing dashboard
+```
+
+</details>
 
 ## Agent skill
 
-stlabs includes a skill that lets Claude Code and other coding agents work with your tickets through the command line. Run `stlabs setup` once. At a terminal it signs you in, uses your organization, and asks which one or for its name when it can't tell, then installs the skill for the agents on this machine. `stlabs org set <slug>` changes the organization. With `--yes` or no terminal it asks nothing, installs the skill and lists what is left. `stlabs setup --status` shows where you stand and whether the skill is current. An agent can run `stlabs agent schema` to read the commands of the stlabs installed here. To use the skill with another agent, copy the two files in [skills/stlabs-cli](skills/stlabs-cli) into that agent's skills folder.
+`stlabs setup` also installs a help-desk skill for Claude Code and other coding agents on this machine. It covers tickets and approvals. For the other areas an agent can run `stlabs agent schema` to list the commands of this version. `stlabs setup --status` shows where the skill is installed and whether it is current. For another agent, copy the two files in [skills/stlabs-cli](skills/stlabs-cli) into its skills folder.
 
 ## Documentation
 
-- [Documentation](https://standard-template-labs.github.io/cli/): the command line guide and the API reference.
+- [Documentation](https://stlabs.com/docs/cli): the command line guide and the API reference.
 - [Releases](https://github.com/Standard-Template-Labs/cli/releases): every build, with checksums and notices.
 
 ## Questions and support
